@@ -1,0 +1,383 @@
+<!-- Back Button -->
+<div class="bg-white shadow-sm border-b">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <button 
+      (click)="goBack()"
+      class="flex items-center text-gray-600 hover:text-primary-600 transition-colors"
+    >
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Back to Home
+    </button>
+  </div>
+</div>
+
+<!-- Room Details Content -->
+<div *ngIf="roomDetails" class="bg-gray-50 min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Header Section -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ roomDetails.name }}</h1>
+          <p class="text-lg text-gray-600 mb-4">{{ roomDetails.description }}</p>
+          <div class="flex items-center space-x-4">
+            <span class="bg-primary-100 text-primary-800 px-3 py-1 rounded-full text-sm font-medium">
+              {{ roomDetails.type }}
+            </span>
+            <span class="text-2xl font-bold text-primary-600">
+              ₹{{ roomDetails.price | number }}
+              <span class="text-sm font-normal text-gray-500">
+                {{ roomDetails.type === 'Paying Guest' ? '/month' : roomDetails.type === 'Water Supply Service' ? '/month' : '' }}
+              </span>
+            </span>
+          </div>
+        </div>
+        <div class="mt-4 lg:mt-0">
+          <!-- <button 
+            (click)="bookNow()"
+            class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-medium transition-colors mr-3"
+          >
+            Book Now
+          </button> -->
+          <!-- <button 
+            (click)="contactNow()"
+            class="bg-white hover:bg-gray-50 text-primary-600 border border-primary-600 px-6 py-3 rounded-lg font-medium transition-colors"
+          >
+            Contact Now
+          </button> -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo Gallery -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Photo Gallery</h2>
+      <div class="relative">
+        <!-- Main Photo -->
+        <div class="relative h-96 bg-gray-200 rounded-lg overflow-hidden mb-4">
+          <img 
+            [src]="roomDetails.photos[selectedPhotoIndex]" 
+            [alt]="roomDetails.name"
+            class="w-full h-full object-cover"
+            (error)="onImageError($event)"
+          >
+          <!-- Navigation Arrows -->
+          <button 
+            *ngIf="roomDetails.photos.length > 1"
+            (click)="previousPhoto()"
+            class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition-all"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <button 
+            *ngIf="roomDetails.photos.length > 1"
+            (click)="nextPhoto()"
+            class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75 transition-all"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+        
+        <!-- Thumbnail Gallery -->
+        <div *ngIf="roomDetails.photos.length > 1" class="flex space-x-2 overflow-x-auto">
+          <button 
+            *ngFor="let photo of roomDetails.photos; let i = index"
+            (click)="selectPhoto(i)"
+            [class]="'flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 ' + (selectedPhotoIndex === i ? 'border-primary-500' : 'border-gray-200')"
+          >
+            <img 
+              [src]="photo" 
+              [alt]="'Photo ' + (i + 1)"
+              class="w-full h-full object-cover"
+              (error)="onThumbnailError($event)"
+            >
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room Types (Only for PG) -->
+    <div *ngIf="roomDetails.type === 'Paying Guest' && pgData?.roomTypes" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Room Types & Pricing</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div *ngFor="let roomType of pgData?.roomTypes" class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">
+          <div class="flex justify-between items-start mb-4">
+            <h3 class="text-xl font-semibold text-gray-900">{{ roomType.name }}</h3>
+            <span class="text-2xl font-bold text-primary-600">₹{{ roomType.price | number }}</span>
+          </div>
+          <p class="text-gray-600 mb-4">{{ roomType.description }}</p>
+          <div class="space-y-2">
+            <h4 class="font-medium text-gray-900">Features:</h4>
+            <div class="flex flex-wrap gap-2">
+              <span *ngFor="let feature of roomType.features" class="bg-primary-100 text-primary-800 px-3 py-1 rounded-full text-sm">
+                {{ feature }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Property Types (Only for Real Estate) -->
+    <div *ngIf="roomDetails.type === 'Real Estate Services' && realEstateData" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Properties Available</h2>
+      
+      <!-- Tabs -->
+      <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-6">
+        <button 
+          (click)="setActiveTab('rent')"
+          [class]="activeTab === 'rent' ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'"
+          class="flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors"
+        >
+          For Rent
+        </button>
+        <button 
+          (click)="setActiveTab('sale')"
+          [class]="activeTab === 'sale' ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'"
+          class="flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors"
+        >
+          For Sale
+        </button>
+      </div>
+
+      <!-- Properties Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div *ngFor="let property of (activeTab === 'rent' ? realEstateData.rentProperties : realEstateData.saleProperties)" 
+             class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+          <!-- Property Image -->
+          <div class="h-48 overflow-hidden">
+            <img [src]="property.photos[0]" 
+                 [alt]="property.name" 
+                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+          </div>
+          
+          <!-- Property Details -->
+          <div class="p-6">
+            <div class="flex justify-between items-start mb-4">
+              <h3 class="text-xl font-semibold text-gray-900">{{ property.name }}</h3>
+              <span class="text-2xl font-bold text-primary-600">
+                {{ activeTab === 'rent' ? '₹' + (property.price | number) + '/month' : '₹' + (property.price | number) }}
+              </span>
+            </div>
+            
+            <p class="text-gray-600 mb-4">{{ property.description }}</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+              <div>
+                <span class="font-medium text-gray-900">Area:</span>
+                <span class="text-gray-600 ml-1">{{ property.area }}</span>
+              </div>
+              <div>
+                <span class="font-medium text-gray-900">Furnished:</span>
+                <span class="text-gray-600 ml-1">{{ property.furnished }}</span>
+              </div>
+              <div>
+                <span class="font-medium text-gray-900">Location:</span>
+                <span class="text-gray-600 ml-1">{{ property.location }}</span>
+              </div>
+            </div>
+            
+            <div class="space-y-2 mb-4">
+              <h4 class="font-medium text-gray-900">Features:</h4>
+              <div class="flex flex-wrap gap-2">
+                <span *ngFor="let feature of property.features" class="bg-primary-100 text-primary-800 px-3 py-1 rounded-full text-sm">
+                  {{ feature }}
+                </span>
+              </div>
+            </div>
+            
+            <button class="w-full bg-primary-600 hover:bg-primary-700 text-white py-2 px-4 rounded-lg text-sm font-medium transition-colors">
+              {{ activeTab === 'rent' ? 'Rent Now' : 'Buy Now' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Land Investment Services (Only for Land Deal) -->
+    <div *ngIf="roomDetails.type === 'Land Investment'" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Investment Services</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-blue-50 p-6 rounded-lg">
+          <h3 class="text-lg font-semibold text-gray-900 mb-3">Land Consultation</h3>
+          <ul class="space-y-2 text-gray-700">
+            <li>• Property evaluation and assessment</li>
+            <li>• Market analysis and pricing</li>
+            <li>• Investment potential analysis</li>
+            <li>• Legal documentation review</li>
+          </ul>
+        </div>
+        <div class="bg-green-50 p-6 rounded-lg">
+          <h3 class="text-lg font-semibold text-gray-900 mb-3">Development Planning</h3>
+          <ul class="space-y-2 text-gray-700">
+            <li>• Site development strategies</li>
+            <li>• Zoning and regulatory compliance</li>
+            <li>• Infrastructure planning</li>
+            <li>• ROI projections and timelines</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Water Supply Services (Only for Water Supply) -->
+    <div *ngIf="roomDetails.type === 'Water Supply Service'" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Water Supply Services</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-blue-50 p-6 rounded-lg">
+          <h3 class="text-lg font-semibold text-gray-900 mb-3">Home Delivery</h3>
+          <ul class="space-y-2 text-gray-700">
+            <li>• 20-liter water cans</li>
+            <li>• Regular delivery schedules</li>
+            <li>• Quality guaranteed</li>
+            <li>• Flexible subscription plans</li>
+          </ul>
+        </div>
+        <div class="bg-green-50 p-6 rounded-lg">
+          <h3 class="text-lg font-semibold text-gray-900 mb-3">Commercial Supply</h3>
+          <ul class="space-y-2 text-gray-700">
+            <li>• Office water supply</li>
+            <li>• Bulk water delivery</li>
+            <li>• 24/7 emergency service</li>
+            <li>• Custom delivery schedules</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room Availability (Only for PG) -->
+    <div *ngIf="roomDetails.type === 'Paying Guest' && pgData?.availability" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Room Availability</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="text-center p-4 bg-blue-50 rounded-lg">
+          <div class="text-3xl font-bold text-blue-600">{{ pgData?.availability?.totalRooms }}</div>
+          <div class="text-sm text-gray-600">Total Rooms</div>
+        </div>
+        <div class="text-center p-4 bg-green-50 rounded-lg">
+          <div class="text-3xl font-bold text-green-600">{{ pgData?.availability?.availableRooms }}</div>
+          <div class="text-sm text-gray-600">Available Rooms</div>
+        </div>
+        <div class="text-center p-4 bg-orange-50 rounded-lg">
+          <div class="text-3xl font-bold text-orange-600">{{ pgData?.availability?.bookedRooms }}</div>
+          <div class="text-sm text-gray-600">Booked Rooms</div>
+        </div>
+        <div class="text-center p-4 bg-purple-50 rounded-lg">
+          <div class="text-3xl font-bold text-purple-600">{{ (pgData?.availability?.maleOccupants || 0) + (pgData?.availability?.femaleOccupants || 0) }}</div>
+          <div class="text-sm text-gray-600">Current Occupants</div>
+        </div>
+      </div>
+      
+      <!-- Occupancy Details -->
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-4 bg-gray-50 rounded-lg">
+          <h3 class="font-semibold text-gray-900 mb-2">Male Occupants</h3>
+          <div class="text-2xl font-bold text-blue-600">{{ pgData?.availability?.maleOccupants }}</div>
+        </div>
+        <div class="p-4 bg-gray-50 rounded-lg">
+          <h3 class="font-semibold text-gray-900 mb-2">Female Occupants</h3>
+          <div class="text-2xl font-bold text-pink-600">{{ pgData?.availability?.femaleOccupants }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Amenities -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Amenities & Features</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div *ngFor="let amenity of roomDetails.amenities" class="flex items-center space-x-3">
+          <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span class="text-gray-700">{{ amenity }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules & Guidelines -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Rules & Guidelines</h2>
+      <ul class="space-y-3">
+        <li *ngFor="let rule of roomDetails.rules" class="flex items-start space-x-3">
+          <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 18.5c-.77.833.192 2.5 1.732 2.5z"/>
+          </svg>
+          <span class="text-gray-700">{{ rule }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="bg-white rounded-xl shadow-lg p-6">
+      <h2 class="text-2xl font-bold text-gray-900 mb-6">Contact Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-semibold text-gray-900 mb-2">Location</h3>
+          <p class="text-gray-600 mb-3">{{ roomDetails.location }}</p>
+          <a 
+            *ngIf="roomDetails.mapLocation"
+            [href]="roomDetails.mapLocation" 
+            target="_blank"
+            class="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium"
+          >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            View on Google Maps
+          </a>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-900 mb-2">Contact Details</h3>
+          <div class="space-y-3">
+            <div class="flex items-center space-x-3">
+              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+              </svg>
+              <a [href]="'tel:' + roomDetails.contactInfo.phone" class="text-primary-600 hover:underline font-medium">
+                {{ roomDetails.contactInfo.phone }}
+              </a>
+            </div>
+            <div *ngIf="roomDetails.contactInfo.phone2" class="flex items-center space-x-3">
+              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+              </svg>
+              <a [href]="'tel:' + roomDetails.contactInfo.phone2" class="text-primary-600 hover:underline font-medium">
+                {{ roomDetails.contactInfo.phone2 }}
+              </a>
+            </div>
+            <div *ngIf="roomDetails.contactInfo.whatsapp" class="flex items-center space-x-3">
+              <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.262-1.524l-.379-.226-3.935 1.028.841-3.917-.24-.382a9.86 9.86 0 01-1.524-5.261c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
+              </svg>
+              <a [href]="getWhatsAppUrl(roomDetails.contactInfo.whatsapp)" target="_blank" class="text-green-600 hover:underline font-medium">
+                WhatsApp: {{ roomDetails.contactInfo.whatsapp }}
+              </a>
+            </div>
+            <div class="flex items-center space-x-3">
+              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              <a [href]="'mailto:' + roomDetails.contactInfo.email" class="text-primary-600 hover:underline font-medium">
+                {{ roomDetails.contactInfo.email }}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="!roomDetails" class="bg-gray-50 min-h-screen flex items-center justify-center">
+  <div class="text-center">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+    <p class="text-gray-600">Loading details...</p>
+  </div>
+</div>
